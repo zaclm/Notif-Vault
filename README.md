@@ -17,6 +17,12 @@
 
 ---
 
+## Watch the video
+
+[![Watch the Notif Vault video: 88 seconds, with sound](docs/ad-thumbnail.jpg)](docs/notif-vault-ad.mp4)
+
+*Click the picture to play the 88-second tour: setup, history, deleted messages, search, backup and privacy.*
+
 ## What it does
 
 A notification disappears the moment you swipe it, the sender deletes the message, or the app
@@ -202,6 +208,7 @@ src/com/zac/notifvault/
 res/
   values/ values-fr/ values-ar/   English, French and Arabic strings
   drawable-*/                     Launcher icon
+docs/                        README images and the promo video
 LICENSE                      GNU GPL v3.0
 ```
 
