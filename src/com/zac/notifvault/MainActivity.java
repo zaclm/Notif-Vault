@@ -170,6 +170,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(root);
+        Ui.fitSystemBars(root);
         Cleanup.runAsync(this);
     }
 

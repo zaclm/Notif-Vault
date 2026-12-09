@@ -11,6 +11,7 @@
 ![APK size](https://img.shields.io/badge/APK-~90%20KB-blue)
 ![No internet](https://img.shields.io/badge/Internet%20permission-none-brightgreen)
 ![Languages](https://img.shields.io/badge/UI-EN%20%7C%20FR%20%7C%20AR-7C9CFF)
+![License](https://img.shields.io/badge/License-GPL--3.0-blue)
 
 </div>
 
@@ -90,16 +91,36 @@ Notif Vault isn't on the Play Store — install the APK directly:
 
 That's it — new notifications from those apps now appear in the history.
 
-### Xiaomi, Redmi, Poco, Oppo, Huawei…
+## Keep it recording (important)
 
-These phones aggressively kill background apps, which silently stops recording. In
-**⚙ Settings → Keep it running**, do all three steps:
+Many phones stop background apps to save battery — and a stopped app records nothing.
+Open **⚙ Settings → Keep it running** in Notif Vault: every step below has a button there
+that jumps to the right screen.
+
+### Samsung (Galaxy, One UI)
+
+1. **Battery → Unrestricted** — *Settings → Apps → Notif Vault → Battery → **Unrestricted***
+2. **Never sleeping apps** — *Settings → Battery (or Device care → Battery) → Background usage
+   limits → **Never sleeping apps** → **+** → Notif Vault*
+3. On the same screen, turn off **Put unused apps to sleep**
+4. *(Optional)* Open **Recents**, tap the Notif Vault icon above its card → **Keep open**
+
+> Samsung's menu names change slightly between One UI versions. If you can't find a step,
+> search for "sleeping apps" in the Settings search bar.
+
+### Xiaomi, Redmi, Poco (MIUI / HyperOS)
 
 1. **Autostart** → on
 2. **Battery saver** → *No restrictions*
 3. **Lock the app in Recents** — open Recents, long-press (or pull down) the Notif Vault card, tap the lock
 
-If new notifications ever stop showing up, use **Settings → Restart recording**.
+### Oppo, Realme, OnePlus, Vivo, Huawei, Honor
+
+Look for the same three things under *Settings → Apps → Notif Vault*: **Auto-launch / Autostart**
+on, **Battery** set to *Unrestricted / Allow background activity*, and lock the app in Recents.
+
+**Still missing notifications?** Use **Settings → Restart recording** in the app, or turn
+Notif Vault's notification access off and on again.
 
 ## Settings
 
@@ -151,9 +172,10 @@ cd Notif-Vault
 ./build.sh        # → NotifVault.apk
 ```
 
-`build.sh` runs `aapt → javac → dx → zipalign → apksigner`. On first run it creates a local
-`release.keystore` (git-ignored). Keep it safe: Android only installs updates signed with the
-same key, so a new key means uninstalling the old version first.
+`build.sh` runs `aapt → javac → dx → zipalign → apksigner`. On first run it creates your own
+signing key: `release.keystore` plus `keystore.properties` (its password). Both are git-ignored
+and must never be committed. Back them up: Android only installs updates signed with the same
+key, so losing them means users have to uninstall before updating.
 
 ## Project structure
 
@@ -176,9 +198,19 @@ src/com/zac/notifvault/
 res/
   values/ values-fr/ values-ar/   English, French and Arabic strings
   drawable-*/                     Launcher icon
+LICENSE                      GNU GPL v3.0
 ```
 
-**Permissions used:** notification access (granted by you in Android settings),
-`RECEIVE_BOOT_COMPLETED` (reconnect after a reboot) and
-`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (the "No restrictions" battery shortcut).
-No internet, storage, contacts or location permissions.
+**Permissions used:** notification access (granted by you in Android settings) and
+`RECEIVE_BOOT_COMPLETED` (reconnect after a reboot). That's all — no internet, storage,
+contacts, location or battery-exemption permissions.
+
+## License
+
+Notif Vault is free software, released under the **[GNU General Public License v3.0](LICENSE)**.
+
+You may use, study, change and share it. If you distribute a modified version — including
+publishing it in an app store — you must release your source code under the same license.
+
+The **Notif Vault name and icon** are not covered by the license: please use a different name
+and icon for your own builds.

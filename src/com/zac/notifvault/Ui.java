@@ -133,6 +133,23 @@ public final class Ui {
         return c.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 
+    /**
+     * Android 15+ draws apps edge-to-edge (behind the status and navigation bars) for apps that
+     * target it. Pad the root view by the bars' size so nothing hides underneath them.
+     */
+    public static void fitSystemBars(final View root) {
+        if (android.os.Build.VERSION.SDK_INT < 35) return; // older Android already does this itself
+        final int l = root.getPaddingLeft(), t = root.getPaddingTop(), r = root.getPaddingRight(), b = root.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets in) {
+                v.setPadding(l + in.getSystemWindowInsetLeft(), t + in.getSystemWindowInsetTop(),
+                        r + in.getSystemWindowInsetRight(), b + in.getSystemWindowInsetBottom());
+                return in.consumeSystemWindowInsets();
+            }
+        });
+        root.requestApplyInsets();
+    }
+
     /** Top bar with a back arrow and a title. */
     public static LinearLayout topBar(final Activity a, String title) {
         LinearLayout bar = hbox(a);

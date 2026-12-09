@@ -41,10 +41,10 @@
     <string name="s_export_csv">Export as CSV (text only)</string>
     <string name="s_export_zip">Full backup (ZIP with images)</string>
     <string name="s_import_zip">Restore a backup</string>
-    <string name="s_xiaomi">Keep it running (Xiaomi / MIUI)</string>
-    <string name="s_xiaomi_sub">MIUI stops background apps. Do all three steps or notifications will be missed.</string>
-    <string name="s_autostart">1. Turn on Autostart</string>
-    <string name="s_battery">2. Battery saver: No restrictions</string>
+    <string name="s_xiaomi">Keep it running (Xiaomi, Samsung…)</string>
+    <string name="s_xiaomi_sub">Many phones stop background apps to save battery. Do the steps for your phone or notifications will be missed.</string>
+    <string name="s_autostart">1. Turn on Autostart (Xiaomi, Oppo…)</string>
+    <string name="s_battery">2. Battery: Unrestricted / No restrictions</string>
     <string name="s_lock">3. Lock the app in Recents</string>
     <string name="s_lock_body">Open Recents (the square or swipe-up-and-hold gesture), long-press Notif Vault (or pull its card down) and tap the lock icon.</string>
     <string name="s_access">Notification access</string>
@@ -74,4 +74,6 @@
     <string name="d_sender">From</string>
     <string name="d_removed">Removed from phone</string>
     <string name="restricted_hint">If Android says “Restricted setting”, open Settings › Apps › Notif Vault, tap ⋮ and choose “Allow restricted settings”, then try again.</string>
+    <string name="s_samsung">Samsung: never put the app to sleep</string>
+    <string name="s_samsung_body">Battery › Background usage limits › Never sleeping apps › + › Notif Vault. Also turn off “Put unused apps to sleep”.</string>
 </resources>

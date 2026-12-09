@@ -128,6 +128,7 @@ public class AppPickerActivity extends Activity {
         root.addView(list, Ui.weight(Ui.MATCH, 0, 1));
 
         setContentView(root);
+        Ui.fitSystemBars(root);
         updateEnabled();
         loadApps();
     }

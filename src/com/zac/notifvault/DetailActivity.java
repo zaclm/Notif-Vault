@@ -148,6 +148,7 @@ public class DetailActivity extends Activity {
         });
 
         setContentView(root);
+        Ui.fitSystemBars(root);
     }
 
     private void fact(LinearLayout parent, String label, String value) {

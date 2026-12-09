@@ -41,10 +41,10 @@
     <string name="s_export_csv">Exporter en CSV (texte)</string>
     <string name="s_export_zip">Sauvegarde complète (ZIP avec images)</string>
     <string name="s_import_zip">Restaurer une sauvegarde</string>
-    <string name="s_xiaomi">Garder l\'app active (Xiaomi / MIUI)</string>
-    <string name="s_xiaomi_sub">MIUI arrête les apps en arrière-plan. Faites les trois étapes, sinon des notifications seront perdues.</string>
-    <string name="s_autostart">1. Activer le démarrage automatique</string>
-    <string name="s_battery">2. Économiseur de batterie : Aucune restriction</string>
+    <string name="s_xiaomi">Garder l\'app active (Xiaomi, Samsung…)</string>
+    <string name="s_xiaomi_sub">Beaucoup de téléphones arrêtent les apps en arrière-plan. Faites les étapes pour votre téléphone, sinon des notifications seront perdues.</string>
+    <string name="s_autostart">1. Activer le démarrage automatique (Xiaomi, Oppo…)</string>
+    <string name="s_battery">2. Batterie : Non restreinte / Aucune restriction</string>
     <string name="s_lock">3. Verrouiller l\'app dans les apps récentes</string>
     <string name="s_lock_body">Ouvrez les apps récentes, appuyez longuement sur Notif Vault (ou tirez sa carte vers le bas) et touchez le cadenas.</string>
     <string name="s_access">Accès aux notifications</string>
@@ -74,4 +74,6 @@
     <string name="d_sender">De</string>
     <string name="d_removed">Retirée du téléphone</string>
     <string name="restricted_hint">Si Android affiche « Paramètre restreint », ouvrez Paramètres › Applications › Notif Vault, touchez ⋮ puis « Autoriser les paramètres restreints » et réessayez.</string>
+    <string name="s_samsung">Samsung : ne jamais mettre l\'app en veille</string>
+    <string name="s_samsung_body">Batterie › Limites d\'utilisation en arrière-plan › Applications jamais en veille › + › Notif Vault. Désactivez aussi « Mettre les applis inutilisées en veille ».</string>
 </resources>

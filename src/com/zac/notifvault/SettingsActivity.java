@@ -44,6 +44,7 @@ public class SettingsActivity extends Activity {
         sv.addView(body);
         root.addView(sv, Ui.weight(Ui.MATCH, 0, 1));
         setContentView(root);
+        Ui.fitSystemBars(root);
 
         // Recording
         body.addView(Ui.section(c, getString(R.string.s_recording)));
@@ -80,6 +81,9 @@ public class SettingsActivity extends Activity {
         row(getString(R.string.s_autostart), null, new Runnable() { public void run() { openAutostart(); } });
         row(getString(R.string.s_battery), null, new Runnable() { public void run() { openBattery(); } });
         row(getString(R.string.s_lock), sub(getString(R.string.s_lock_body)), null);
+        row(getString(R.string.s_samsung), sub(getString(R.string.s_samsung_body)), new Runnable() {
+            public void run() { openSamsungSleeping(); }
+        });
 
         // Backup
         body.addView(Ui.section(c, getString(R.string.s_backup)));
@@ -212,9 +216,20 @@ public class SettingsActivity extends Activity {
                 "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"));
         miui.putExtra("package_name", getPackageName());
         miui.putExtra("package_label", getString(R.string.app_name));
-        Intent std = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                Uri.parse("package:" + getPackageName()));
-        launchFirst(new Intent[]{miui, std, appDetails()});
+        // App info > Battery > Unrestricted (Samsung, Pixel...); falls back to the system list.
+        launchFirst(new Intent[]{miui, appDetails(), new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)});
+    }
+
+    /** Samsung Device care > Battery (Background usage limits live there). */
+    private void openSamsungSleeping() {
+        Intent[] tries = {
+                new Intent().setComponent(new ComponentName("com.samsung.android.lool",
+                        "com.samsung.android.sm.battery.ui.BatteryActivity")),
+                new Intent().setComponent(new ComponentName("com.samsung.android.sm_cn",
+                        "com.samsung.android.sm.battery.ui.BatteryActivity")),
+                new Intent(Intent.ACTION_POWER_USAGE_SUMMARY),
+                appDetails()};
+        launchFirst(tries);
     }
 
     private Intent appDetails() {
