@@ -75,6 +75,10 @@ red **"Deleted by sender?"** tag. Use the **Deleted** filter to see only those.
 
 Images are downscaled to 1600 px and kept in the app's private storage.
 
+
+
+
+
 ## Install
 
 Notif Vault isn't on the Play Store — install the APK directly:
