@@ -183,7 +183,7 @@ public class NotifListener extends NotificationListenerService {
                 }
             } catch (Throwable ignored) {}
             if (saved != null) v.put("pic", saved);
-            v.put("icon", largeIcon(n, ex, "i_" + sha1(pkg + "|" + title) + ".png"));
+            v.put("icon", largeIcon(n, ex));
         }
         db.insert(v);
         return true;
@@ -196,8 +196,14 @@ public class NotifListener extends NotificationListenerService {
         String conv = str(ex.getCharSequence("android.conversationTitle"));
         if (TextUtils.isEmpty(conv)) conv = title;
 
-        String iconName = null;
-        if (images) iconName = largeIcon(n, ex, "i_" + sha1(pkg + "|" + conv) + ".png");
+        // The notification's own picture belongs to whoever sent the newest message. Older messages
+        // in the same notification can be from other people, so they only get it if they share that sender.
+        String newestSender = null;
+        for (int i = msgs.length - 1; i >= 0; i--) {
+            if (msgs[i] instanceof Bundle) { newestSender = senderOf((Bundle) msgs[i]); break; }
+        }
+        String notifIcon = null;
+        boolean notifIconLoaded = false;
 
         Map<String, Long> now = new HashMap<String, Long>();
         long oldest = Long.MAX_VALUE;
@@ -208,8 +214,7 @@ public class NotifListener extends NotificationListenerService {
             Bundle b = (Bundle) p;
             String text = str(b.getCharSequence("text"));
             long time = b.getLong("time", 0);
-            String sender = str(b.getCharSequence("sender"));
-            if (TextUtils.isEmpty(sender)) sender = personName(b.get("sender_person"));
+            String sender = senderOf(b);
             Uri dataUri = null;
             String type = b.getString("type");
             try { dataUri = (Uri) b.getParcelable("uri"); } catch (Throwable ignored) {}
@@ -225,7 +230,14 @@ public class NotifListener extends NotificationListenerService {
             v.put("conv", conv);
             v.put("sender", sender);
             if (images) {
-                v.put("icon", iconName);
+                // 1) The sender's own photo, attached to their message (Android 9+).
+                String icon = Images.saveAvatar(ctx, personIcon(b.get("sender_person")));
+                // 2) Otherwise the notification's picture, but only for the person it belongs to.
+                if (icon == null && TextUtils.equals(sender, newestSender)) {
+                    if (!notifIconLoaded) { notifIcon = largeIcon(n, ex); notifIconLoaded = true; }
+                    icon = notifIcon;
+                }
+                v.put("icon", icon);
                 if (dataUri != null && type != null && type.startsWith("image/")) {
                     v.put("pic", Images.saveUri(ctx, dataUri, "p_" + hash + ".jpg"));
                 }
@@ -261,17 +273,37 @@ public class NotifListener extends NotificationListenerService {
         return v;
     }
 
-    private String largeIcon(Notification n, Bundle ex, String name) {
+    /** Saves the notification's large picture (usually the sender's photo); returns its file name or null. */
+    private String largeIcon(Notification n, Bundle ex) {
+        String saved = null;
         try {
             Icon ic = n.getLargeIcon();
-            if (ic != null) return Images.saveIcon(this, ic, name);
+            if (ic != null) saved = Images.saveAvatar(this, ic);
         } catch (Throwable ignored) {}
+        if (saved != null) return saved;
         try {
             Object o = ex.get(Notification.EXTRA_LARGE_ICON);
-            if (o instanceof Bitmap) return Images.save(this, (Bitmap) o, name, true);
-            if (o instanceof Icon) return Images.saveIcon(this, (Icon) o, name);
+            if (o instanceof Bitmap) return Images.saveAvatar(this, (Bitmap) o);
+            if (o instanceof Icon) return Images.saveAvatar(this, (Icon) o);
         } catch (Throwable ignored) {}
         return null;
+    }
+
+    private static String senderOf(Bundle b) {
+        String sender = str(b.getCharSequence("sender"));
+        if (TextUtils.isEmpty(sender)) sender = personName(b.get("sender_person"));
+        return sender;
+    }
+
+    /** android.app.Person#getIcon (API 28) via reflection. */
+    static Icon personIcon(Object person) {
+        if (person == null) return null;
+        try {
+            Object ic = person.getClass().getMethod("getIcon").invoke(person);
+            return ic instanceof Icon ? (Icon) ic : null;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private String appName(String pkg) {

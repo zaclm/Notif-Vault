@@ -66,6 +66,47 @@ public final class Images {
         }
     }
 
+    /**
+     * Saves a profile picture under a name made from its own pixels, so two different pictures can
+     * never share (and overwrite) one file, and the same picture is stored only once.
+     * Returns the file name or null.
+     */
+    public static String saveAvatar(Context c, Bitmap b) {
+        if (b == null || b.isRecycled()) return null;
+        try {
+            Bitmap s = scale(b, 192);
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            s.compress(Bitmap.CompressFormat.PNG, 100, bytes);
+            byte[] data = bytes.toByteArray();
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            byte[] d = md.digest(data);
+            StringBuilder sb = new StringBuilder("a_");
+            for (int i = 0; i < 12; i++) sb.append(String.format("%02x", d[i]));
+            String name = sb.append(".png").toString();
+            File f = new File(dir(c), name);
+            if (!f.exists()) {
+                File tmp = new File(dir(c), name + ".tmp");
+                FileOutputStream out = new FileOutputStream(tmp);
+                try { out.write(data); } finally { out.close(); }
+                if (!tmp.renameTo(f)) { tmp.delete(); return null; }
+            } else {
+                f.setLastModified(System.currentTimeMillis()); // keep it safe from the orphan cleaner
+            }
+            return name;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    public static String saveAvatar(Context c, Icon icon) {
+        if (icon == null) return null;
+        try {
+            return saveAvatar(c, toBitmap(icon.loadDrawable(c), 192));
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Tries to copy an image the notifying app shared by content URI (often not permitted). */
     public static String saveUri(Context c, Uri uri, String name) {
         if (uri == null) return null;

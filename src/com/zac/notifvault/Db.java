@@ -21,7 +21,7 @@ public final class Db extends SQLiteOpenHelper {
         return instance;
     }
 
-    private Db(Context c) { super(c, "notifs.db", null, 1); }
+    private Db(Context c) { super(c, "notifs.db", null, 2); }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
@@ -37,7 +37,16 @@ public final class Db extends SQLiteOpenHelper {
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int o, int n) {}
+    public void onUpgrade(SQLiteDatabase db, int o, int n) {
+        if (o < 2) {
+            // Before v1.3 every chat saved its photo under one file name per conversation, so each new
+            // message overwrote the photo shown on older ones. Where one file ended up on rows from
+            // different people, it can't be trusted: show the app icon on those rows instead.
+            db.execSQL("UPDATE " + T + " SET icon=NULL WHERE icon IN (SELECT icon FROM " + T
+                    + " WHERE icon IS NOT NULL GROUP BY icon"
+                    + " HAVING COUNT(DISTINCT COALESCE(NULLIF(sender,''), title)) > 1)");
+        }
+    }
 
     public long insert(ContentValues v) {
         return getWritableDatabase().insert(T, null, v);

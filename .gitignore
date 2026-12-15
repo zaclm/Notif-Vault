@@ -6,3 +6,4 @@ build/
 # Signing keys — never commit these
 *.keystore
 *.jks
+keystore.properties
