@@ -8,3 +8,4 @@ build/
 *.jks
 keystore.properties
 *.properties
+*.idsig
