@@ -76,4 +76,6 @@
     <string name="restricted_hint">Si Android affiche « Paramètre restreint », ouvrez Paramètres › Applications › Notif Vault, touchez ⋮ puis « Autoriser les paramètres restreints » et réessayez.</string>
     <string name="s_samsung">Samsung : ne jamais mettre l\'app en veille</string>
     <string name="s_samsung_body">Batterie › Limites d\'utilisation en arrière-plan › Applications jamais en veille › + › Notif Vault. Désactivez aussi « Mettre les applis inutilisées en veille ».</string>
+    <string name="s_diag">Diagnostic des photos</string>
+    <string name="s_diag_sub">Où les photos de profil ont été trouvées dans les notifications récentes</string>
 </resources>

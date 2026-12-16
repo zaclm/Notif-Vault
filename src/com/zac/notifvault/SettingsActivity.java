@@ -103,6 +103,10 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        row(getString(R.string.s_diag), sub(getString(R.string.s_diag_sub)), new Runnable() {
+            public void run() { showDiag(); }
+        });
+
         // Danger
         body.addView(Ui.section(c, getString(R.string.s_danger)));
         TextView clear = Ui.text(c, getString(R.string.s_clear), 16, Ui.DANGER, false);
@@ -118,7 +122,7 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        TextView about = Ui.text(c, getString(R.string.s_about) + "\nv1.0", 12, Ui.SUB, false);
+        TextView about = Ui.text(c, getString(R.string.s_about) + "\nv" + versionName(), 12, Ui.SUB, false);
         about.setPadding(Ui.dp(c, 20), Ui.dp(c, 24), Ui.dp(c, 20), 0);
         body.addView(about);
     }
@@ -198,6 +202,31 @@ public class SettingsActivity extends Activity {
                         d.dismiss();
                     }
                 }).show();
+    }
+
+    private String versionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+        catch (Throwable t) { return ""; }
+    }
+
+    private void showDiag() {
+        final String log = Diag.read(this);
+        TextView t = Ui.text(this, log.isEmpty() ? "-" : log, 12, Ui.TEXT, false);
+        t.setTypeface(android.graphics.Typeface.MONOSPACE);
+        t.setTextIsSelectable(true);
+        t.setPadding(Ui.dp(this, 20), Ui.dp(this, 12), Ui.dp(this, 20), Ui.dp(this, 12));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(t);
+        new AlertDialog.Builder(this).setTitle(R.string.s_diag).setView(sv)
+                .setPositiveButton(R.string.copy, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        android.content.ClipboardManager cm =
+                                (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("diagnostics", log));
+                        Toast.makeText(SettingsActivity.this, R.string.copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(R.string.ok, null).show();
     }
 
     // ---------- Xiaomi helpers ----------

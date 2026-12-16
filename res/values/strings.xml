@@ -76,4 +76,6 @@
     <string name="restricted_hint">If Android says “Restricted setting”, open Settings › Apps › Notif Vault, tap ⋮ and choose “Allow restricted settings”, then try again.</string>
     <string name="s_samsung">Samsung: never put the app to sleep</string>
     <string name="s_samsung_body">Battery › Background usage limits › Never sleeping apps › + › Notif Vault. Also turn off “Put unused apps to sleep”.</string>
+    <string name="s_diag">Picture diagnostics</string>
+    <string name="s_diag_sub">Where profile pictures were found in recent notifications</string>
 </resources>

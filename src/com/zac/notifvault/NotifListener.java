@@ -183,7 +183,7 @@ public class NotifListener extends NotificationListenerService {
                 }
             } catch (Throwable ignored) {}
             if (saved != null) v.put("pic", saved);
-            v.put("icon", largeIcon(n, ex, "i_" + sha1(pkg + "|" + title) + ".png"));
+            v.put("icon", avatar(pkg, n, ex, null, "i_" + sha1(pkg + "|" + title) + ".png"));
         }
         db.insert(v);
         return true;
@@ -196,8 +196,8 @@ public class NotifListener extends NotificationListenerService {
         String conv = str(ex.getCharSequence("android.conversationTitle"));
         if (TextUtils.isEmpty(conv)) conv = title;
 
-        String iconName = null;
-        if (images) iconName = largeIcon(n, ex, "i_" + sha1(pkg + "|" + conv) + ".png");
+        String convIcon = null;
+        boolean convIconTried = false;
 
         Map<String, Long> now = new HashMap<String, Long>();
         long oldest = Long.MAX_VALUE;
@@ -225,7 +225,17 @@ public class NotifListener extends NotificationListenerService {
             v.put("conv", conv);
             v.put("sender", sender);
             if (images) {
-                v.put("icon", iconName);
+                // The sender's own photo first, so group chats show who wrote each message.
+                String icon = savePersonIcon(pkg, b.get("sender_person"),
+                        "i_" + sha1(pkg + "|" + conv + "|" + sender) + ".png");
+                if (icon == null) {
+                    if (!convIconTried) {
+                        convIcon = avatar(pkg, n, ex, null, "i_" + sha1(pkg + "|" + conv) + ".png");
+                        convIconTried = true;
+                    }
+                    icon = convIcon;
+                }
+                v.put("icon", icon);
                 if (dataUri != null && type != null && type.startsWith("image/")) {
                     v.put("pic", Images.saveUri(ctx, dataUri, "p_" + hash + ".jpg"));
                 }
@@ -261,17 +271,70 @@ public class NotifListener extends NotificationListenerService {
         return v;
     }
 
-    private String largeIcon(Notification n, Bundle ex, String name) {
+    /**
+     * Finds the best picture of the person/chat behind a notification. Apps put it in different
+     * places: the large icon, its "big" variant, or the Person objects attached to the
+     * notification (Instagram, Messenger and others often leave the large icon empty).
+     */
+    private String avatar(String pkg, Notification n, Bundle ex, Object person, String name) {
+        StringBuilder log = new StringBuilder();
+        String saved = null;
         try {
             Icon ic = n.getLargeIcon();
-            if (ic != null) return Images.saveIcon(this, ic, name);
-        } catch (Throwable ignored) {}
+            log.append("large=").append(desc(ic));
+            if (ic != null) saved = Images.saveIcon(this, ic, name);
+        } catch (Throwable t) { log.append("large=err"); }
+        if (saved == null) saved = fromExtra(ex, Notification.EXTRA_LARGE_ICON, name, log, "extra");
+        if (saved == null) saved = fromExtra(ex, "android.largeIcon.big", name, log, "big");
+        if (saved == null) {
+            // Android 9+: people attached to the notification (EXTRA_PEOPLE_LIST)
+            try {
+                java.util.ArrayList<?> people = ex.getParcelableArrayList("android.people.list");
+                log.append(" people=").append(people == null ? 0 : people.size());
+                if (people != null) for (Object p : people) {
+                    saved = savePersonIcon(pkg, p, name);
+                    if (saved != null) break;
+                }
+            } catch (Throwable ignored) {}
+        }
+        if (saved == null) {
+            // Last resort for chats: the photo of whoever wrote the newest message
+            try {
+                Parcelable[] msgs = ex.getParcelableArray("android.messages");
+                if (msgs != null) for (int i = msgs.length - 1; i >= 0 && saved == null; i--) {
+                    if (msgs[i] instanceof Bundle) saved = savePersonIcon(pkg, ((Bundle) msgs[i]).get("sender_person"), name);
+                }
+            } catch (Throwable ignored) {}
+        }
+        Diag.log(this, appName(pkg) + ": " + log + " -> " + (saved != null ? "saved" : "none"));
+        return saved;
+    }
+
+    private String fromExtra(Bundle ex, String key, String name, StringBuilder log, String label) {
         try {
-            Object o = ex.get(Notification.EXTRA_LARGE_ICON);
+            Object o = ex.get(key);
+            if (o != null) log.append(' ').append(label).append('=').append(desc(o));
             if (o instanceof Bitmap) return Images.save(this, (Bitmap) o, name, true);
             if (o instanceof Icon) return Images.saveIcon(this, (Icon) o, name);
         } catch (Throwable ignored) {}
         return null;
+    }
+
+    /** Saves android.app.Person#getIcon() (API 28+, read by reflection). */
+    private String savePersonIcon(String pkg, Object person, String name) {
+        if (person == null) return null;
+        try {
+            Object ic = person.getClass().getMethod("getIcon").invoke(person);
+            if (ic instanceof Icon) return Images.saveIcon(this, (Icon) ic, name);
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static String desc(Object o) {
+        if (o == null) return "null";
+        String s = o.toString();
+        int sp = s.indexOf(' ');
+        return o instanceof Icon && sp > 0 ? s.substring(0, sp) + ")" : o.getClass().getSimpleName();
     }
 
     private String appName(String pkg) {

@@ -76,4 +76,6 @@
     <string name="restricted_hint">إذا ظهر «إعداد مقيد»، افتح الإعدادات › التطبيقات › Notif Vault، اضغط ⋮ واختر «السماح بالإعدادات المقيدة» ثم حاول مجددًا.</string>
     <string name="s_samsung">Samsung: لا تضع التطبيق في وضع السكون أبدًا</string>
     <string name="s_samsung_body">البطارية › حدود الاستخدام في الخلفية › التطبيقات التي لا تدخل في وضع السكون أبدًا › + › Notif Vault. وأوقف أيضًا «وضع التطبيقات غير المستخدمة في وضع السكون».</string>
+    <string name="s_diag">تشخيص الصور</string>
+    <string name="s_diag_sub">أين وُجدت صور الملفات الشخصية في الإشعارات الأخيرة</string>
 </resources>
